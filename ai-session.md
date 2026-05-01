@@ -1,0 +1,1 @@
+AI used for Dockerfile + compose generation and then refined.

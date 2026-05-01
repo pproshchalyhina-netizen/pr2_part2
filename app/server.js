@@ -1,0 +1,11 @@
+const express=require('express');
+const pool=require('./db');
+const app=express();
+app.use(express.json());
+app.get('/health',(r,s)=>s.json({status:'ok'}));
+app.get('/notes',async(r,s)=>{const q=await pool.query('SELECT * FROM notes');s.json(q.rows);});
+app.post('/notes',async(r,s)=>{const{title,content,tags}=r.body;const q=await pool.query('INSERT INTO notes(title,content,tags) VALUES($1,$2,$3) RETURNING *',[title,content,tags]);s.json(q.rows[0]);});
+app.get('/notes/:id',async(r,s)=>{const q=await pool.query('SELECT * FROM notes WHERE id=$1',[r.params.id]);s.json(q.rows[0]);});
+app.put('/notes/:id',async(r,s)=>{const{title,content,tags}=r.body;const q=await pool.query('UPDATE notes SET title=$1,content=$2,tags=$3 WHERE id=$4 RETURNING *',[title,content,tags,r.params.id]);s.json(q.rows[0]);});
+app.delete('/notes/:id',async(r,s)=>{await pool.query('DELETE FROM notes WHERE id=$1',[r.params.id]);s.json({message:'deleted'});});
+app.listen(process.env.PORT,()=>console.log('running'));
